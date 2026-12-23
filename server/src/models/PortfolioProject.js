@@ -21,6 +21,7 @@ const portfolioProjectSchema = new mongoose.Schema(
     },
     technologies: { type: [String], default: [] },
     projectUrl: { type: String, default: "", trim: true },
+    githubUrl: { type: String, default: "", trim: true },
     screenshots: { type: [imageRefSchema], default: [] },
     featured: { type: Boolean, default: false, index: true },
     status: {

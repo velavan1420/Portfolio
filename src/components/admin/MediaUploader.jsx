@@ -21,8 +21,8 @@ export default function MediaUploader({
     try {
       const uploaded = [];
       for (const file of files) {
-        if (!file.type.startsWith("image/")) {
-          throw new Error(`"${file.name}" is not a valid image file.`);
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+          throw new Error(`"${file.name}" must be a JPG, JPEG, PNG, or WEBP image.`);
         }
         if (file.size > 5 * 1024 * 1024) {
           throw new Error(`"${file.name}" exceeds the 5MB size limit.`);

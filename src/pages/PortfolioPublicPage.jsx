@@ -90,16 +90,36 @@ export default function PortfolioPublicPage() {
 
                   return (
                     <article className="project-card card" key={project._id}>
-                      {thumb && (
-                        <div className="project-preview">
-                          <img
-                            src={thumb}
-                            alt={project.title}
-                            className="portfolio-card-img"
-                            loading="lazy"
-                          />
-                        </div>
-                      )}
+                      <div className="project-preview">
+                        {thumb ? (
+                          <div className="portfolio-img-wrap">
+                            <img
+                              src={thumb}
+                              alt={project.title}
+                              className="portfolio-card-img"
+                              loading="lazy"
+                            />
+                          </div>
+                        ) : (
+                          <div className="portfolio-card-placeholder" aria-hidden="true">
+                            <svg
+                              width="32"
+                              height="32"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.6"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <rect x="3" y="3" width="18" height="18" rx="2" />
+                              <circle cx="8.5" cy="8.5" r="1.5" />
+                              <polyline points="21 15 16 10 5 21" />
+                            </svg>
+                            <span>No preview image</span>
+                          </div>
+                        )}
+                      </div>
 
                       <div className="project-content">
                         <span className="project-badge">
@@ -116,13 +136,38 @@ export default function PortfolioPublicPage() {
                           </ul>
                         )}
 
-                        <button
-                          type="button"
-                          className="project-link"
-                          onClick={(e) => handleSelectProject(project, e.currentTarget)}
-                        >
-                          View Project Details &rarr;
-                        </button>
+                        <div className="portfolio-card-actions">
+                          <button
+                            type="button"
+                            className="project-link"
+                            onClick={(e) => handleSelectProject(project, e.currentTarget)}
+                          >
+                            View Details &rarr;
+                          </button>
+
+                          <div className="portfolio-ext-links">
+                            {project.projectUrl && (
+                              <a
+                                href={project.projectUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="portfolio-ext-link"
+                              >
+                                Live
+                              </a>
+                            )}
+                            {project.githubUrl && (
+                              <a
+                                href={project.githubUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="portfolio-ext-link"
+                              >
+                                GitHub
+                              </a>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </article>
                   );

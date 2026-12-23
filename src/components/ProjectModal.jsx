@@ -90,7 +90,17 @@ export default function ProjectModal({ project, onClose }) {
               rel="noopener noreferrer"
               className="btn btn-primary"
             >
-              Visit Live Project
+              Visit Live Website
+            </a>
+          )}
+          {project.githubUrl && (
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary"
+            >
+              View GitHub
             </a>
           )}
           <a href="/#contact" className="btn btn-secondary" onClick={onClose}>

@@ -11,6 +11,7 @@ const EMPTY_PROJECT = {
   label: "Demo Project",
   technologies: "React, CSS3, Node.js",
   projectUrl: "",
+  githubUrl: "",
   featured: false,
   status: "published",
   screenshots: []
@@ -59,6 +60,7 @@ export default function PortfolioPage() {
       label: item.label || "Demo Project",
       technologies: (item.technologies || []).join(", "),
       projectUrl: item.projectUrl || "",
+      githubUrl: item.githubUrl || "",
       featured: Boolean(item.featured),
       status: item.status || "published",
       screenshots: item.screenshots || []
@@ -155,12 +157,21 @@ export default function PortfolioPage() {
               </select>
             </div>
             <div className="admin-field">
-              <label>Project URL</label>
+              <label>Live Website URL</label>
               <input
                 type="url"
-                placeholder="https://..."
+                placeholder="https://example.com"
                 value={form.projectUrl}
                 onChange={(e) => setForm({ ...form, projectUrl: e.target.value })}
+              />
+            </div>
+            <div className="admin-field">
+              <label>GitHub URL (Optional)</label>
+              <input
+                type="url"
+                placeholder="https://github.com/..."
+                value={form.githubUrl}
+                onChange={(e) => setForm({ ...form, githubUrl: e.target.value })}
               />
             </div>
             <div className="admin-field">
@@ -193,7 +204,7 @@ export default function PortfolioPage() {
           </div>
 
           <div className="admin-field">
-            <label>Project Screenshots</label>
+            <label>Project Screenshot / Thumbnail (JPG, JPEG, PNG, WEBP — max 5MB)</label>
             <MediaUploader
               images={form.screenshots}
               folder="portfolio"

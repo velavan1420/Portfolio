@@ -1,12 +1,30 @@
 import { Router } from "express";
 import { body } from "express-validator";
 import PortfolioProject from "../models/PortfolioProject.js";
+import Media from "../models/Media.js";
+import { cloudinary, configureCloudinary } from "../config/cloudinary.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { verifyCsrf } from "../middleware/csrf.js";
 import { handleValidation } from "../middleware/validate.js";
 import { logAudit } from "../utils/audit.js";
 
 const router = Router();
+
+async function cleanupScreenshots(screenshotsToRemove = []) {
+  if (!Array.isArray(screenshotsToRemove) || screenshotsToRemove.length === 0) return;
+
+  const hasCloud = configureCloudinary();
+  for (const img of screenshotsToRemove) {
+    if (hasCloud && img?.publicId) {
+      await cloudinary.uploader.destroy(img.publicId).catch(() => {});
+    }
+    if (img?.mediaId) {
+      await Media.findByIdAndDelete(img.mediaId).catch(() => {});
+    } else if (img?.publicId) {
+      await Media.findOneAndDelete({ publicId: img.publicId }).catch(() => {});
+    }
+  }
+}
 
 router.get("/", requireAuth, async (_req, res) => {
   try {
@@ -50,16 +68,29 @@ router.put(
   handleValidation,
   async (req, res) => {
     try {
+      const existing = await PortfolioProject.findOne({ _id: req.params.id, deletedAt: null });
+      if (!existing) return res.status(404).json({ message: "Project not found." });
+
       const updates = { ...req.body };
       delete updates._id;
       delete updates.deletedAt;
+
+      const nextPublicIds = new Set(
+        (Array.isArray(updates.screenshots) ? updates.screenshots : [])
+          .map((s) => s?.publicId)
+          .filter(Boolean)
+      );
+      const removed = (existing.screenshots || []).filter(
+        (s) => s?.publicId && !nextPublicIds.has(s.publicId)
+      );
 
       const item = await PortfolioProject.findOneAndUpdate(
         { _id: req.params.id, deletedAt: null },
         updates,
         { new: true, runValidators: true }
       );
-      if (!item) return res.status(404).json({ message: "Project not found." });
+
+      await cleanupScreenshots(removed);
 
       await logAudit(req, {
         action: "Updated Portfolio Project",
@@ -81,6 +112,8 @@ router.delete("/:id", requireAuth, requireRole("owner", "admin"), verifyCsrf, as
       { new: true }
     );
     if (!item) return res.status(404).json({ message: "Project not found." });
+
+    await cleanupScreenshots(item.screenshots || []);
 
     await logAudit(req, {
       action: "Deleted Portfolio Project",
