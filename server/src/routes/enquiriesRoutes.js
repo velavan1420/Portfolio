@@ -6,6 +6,7 @@ import { requireAuth, requireRole } from "../middleware/auth.js";
 import { verifyCsrf } from "../middleware/csrf.js";
 import { handleValidation } from "../middleware/validate.js";
 import { logAudit } from "../utils/audit.js";
+import { sendEnquiryNotification } from "../utils/mailer.js";
 
 const router = Router();
 
@@ -24,6 +25,7 @@ router.post(
   [
     body("name").trim().isLength({ min: 2, max: 120 }).withMessage("Name is required."),
     body("email").isEmail().normalizeEmail().withMessage("Valid email is required."),
+    body("phone").optional({ values: "falsy" }).trim().isLength({ max: 40 }),
     body("service").trim().notEmpty().withMessage("Service selection is required."),
     body("message")
       .trim()
@@ -41,13 +43,20 @@ router.post(
       const enquiry = await Enquiry.create({
         name: req.body.name,
         email: req.body.email,
+        phone: req.body.phone || "",
         service: req.body.service,
         message: req.body.message,
         ipAddress: req.ip || ""
       });
 
+      try {
+        await sendEnquiryNotification(enquiry);
+      } catch (mailErr) {
+        console.error("Enquiry saved, but notification email failed:", mailErr.message);
+      }
+
       return res.status(201).json({
-        message: "Enquiry submitted successfully.",
+        message: "Your enquiry has been submitted successfully. We will contact you soon.",
         id: enquiry._id
       });
     } catch (_err) {

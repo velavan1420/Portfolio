@@ -65,7 +65,7 @@ export default function ContactSection() {
       await submitEnquiry(formData);
       setStatusMessage({
         type: "success",
-        text: `Thank you, ${formData.name.trim()}! Your enquiry has been submitted and saved.`
+        text: "Your enquiry has been submitted successfully. We will contact you soon."
       });
       setFormData(INITIAL_FORM);
     } catch (err) {
