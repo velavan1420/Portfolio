@@ -24,8 +24,6 @@ const DashboardPage = lazy(() => import("./pages/admin/DashboardPage"));
 const ProductsPage = lazy(() => import("./pages/admin/ProductsPage"));
 const ClientProductsPage = lazy(() => import("./pages/admin/ClientProductsPage"));
 const ClientsPage = lazy(() => import("./pages/admin/ClientsPage"));
-const ServicesPage = lazy(() => import("./pages/admin/ServicesPage"));
-const PortfolioPage = lazy(() => import("./pages/admin/PortfolioPage"));
 const EnquiriesPage = lazy(() => import("./pages/admin/EnquiriesPage"));
 const MediaLibraryPage = lazy(() => import("./pages/admin/MediaLibraryPage"));
 const SettingsPage = lazy(() => import("./pages/admin/SettingsPage"));
@@ -149,8 +147,6 @@ export default function App() {
                   <Route path="products" element={<ProductsPage />} />
                   <Route path="client-products" element={<ClientProductsPage />} />
                   <Route path="clients" element={<ClientsPage />} />
-                  <Route path="services" element={<ServicesPage />} />
-                  <Route path="portfolio" element={<PortfolioPage />} />
                   <Route path="enquiries" element={<EnquiriesPage />} />
                   <Route path="media" element={<MediaLibraryPage />} />
                   <Route path="settings" element={<SettingsPage />} />

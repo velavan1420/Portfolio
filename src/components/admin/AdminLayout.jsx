@@ -10,8 +10,6 @@ const ADMIN_NAV_ITEMS = [
   { to: "/admin/products", label: "Own Products" },
   { to: "/admin/client-products", label: "Client Products" },
   { to: "/admin/clients", label: "Clients" },
-  { to: "/admin/services", label: "Services" },
-  { to: "/admin/portfolio", label: "Portfolio" },
   { to: "/admin/enquiries", label: "Enquiries" },
   { to: "/admin/media", label: "Media Library" },
   { to: "/admin/settings", label: "Website Settings" }

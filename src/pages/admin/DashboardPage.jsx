@@ -42,8 +42,6 @@ export default function DashboardPage() {
   const cards = [
     { label: "Own Products", value: counts.products ?? 0, to: "/admin/products" },
     { label: "Client Products", value: counts.clientProducts ?? 0, to: "/admin/client-products" },
-    { label: "Services", value: counts.services ?? 0, to: "/admin/services" },
-    { label: "Portfolio Projects", value: counts.portfolio ?? 0, to: "/admin/portfolio" },
     { label: "Registered Clients", value: counts.clients ?? 0, to: "/admin/clients" },
     { label: "Total Enquiries", value: counts.enquiries ?? 0, to: "/admin/enquiries" }
   ];
