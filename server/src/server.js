@@ -21,8 +21,11 @@ import mediaRoutes from "./routes/mediaRoutes.js";
 import settingsRoutes from "./routes/settingsRoutes.js";
 import publicRoutes from "./routes/publicRoutes.js";
 
-// Use the DNS server that successfully resolved MongoDB SRV records.
-dns.setServers(["10.203.248.183"]);
+// Optional DNS override for local development only.
+// Do not configure MONGODB_DNS_SERVER on Render.
+if (process.env.MONGODB_DNS_SERVER) {
+  dns.setServers([process.env.MONGODB_DNS_SERVER]);
+}
 
 const app = express();
 
@@ -30,7 +33,6 @@ const PORT = process.env.PORT || 5000;
 const CLIENT_ORIGIN =
   process.env.CLIENT_ORIGIN || "http://localhost:5173";
 
-// Security middleware
 app.use(helmet());
 
 app.use(
@@ -41,10 +43,8 @@ app.use(
 );
 
 app.use(cookieParser());
-
 app.use(express.json({ limit: "1mb" }));
 
-// API rate limiter
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 300,
@@ -54,7 +54,6 @@ const apiLimiter = rateLimit({
 
 app.use("/api", apiLimiter);
 
-// Health check
 app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
@@ -62,7 +61,6 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/products", productsRoutes);
@@ -75,8 +73,9 @@ app.use("/api/media", mediaRoutes);
 app.use("/api/settings", settingsRoutes);
 app.use("/api/public", publicRoutes);
 
-// Global error handler
 app.use((err, _req, res, _next) => {
+  console.error("API ERROR:", err);
+
   const status = err.status || 500;
 
   res.status(status).json({
@@ -84,26 +83,19 @@ app.use((err, _req, res, _next) => {
   });
 });
 
-// Connect to MongoDB and start server
 async function startServer() {
   try {
     if (!process.env.MONGODB_URI) {
-      throw new Error("MONGODB_URI is not configured in .env");
+      throw new Error("MONGODB_URI is not configured.");
     }
 
     await connectDatabase(process.env.MONGODB_URI);
 
-    app.listen(PORT, () => {
-      console.log(
-        `Velavan Websites API listening on port ${PORT}`
-      );
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Velavan Websites API listening on port ${PORT}`);
     });
   } catch (error) {
-    console.error(
-      "Failed to connect to MongoDB:",
-      error.message
-    );
-
+    console.error("Failed to start server:", error);
     process.exit(1);
   }
 }
