@@ -9,7 +9,7 @@ export const NAV_LINKS = [
   { id: "home", label: "Home", to: "/" },
   { id: "about", label: "About", to: "/#about" },
   { id: "services", label: "Services", to: "/#services" },
-  { id: "work", label: "Our Work", to: "/portfolio" },
+  { id: "work", label: "Our Work", to: "/#work" },
   { id: "contact", label: "Contact", to: "/#contact" },
   { id: "contact", label: "Get Started", to: "/#contact", isCta: true }
 ];

@@ -9,6 +9,7 @@ import HeroSection from "./components/HeroSection";
 import AboutSection from "./components/AboutSection";
 import ServicesSection from "./components/ServicesSection";
 import ProductsSection from "./components/ProductsSection";
+import OurWorkSection from "./components/OurWorkSection";
 import WhyUsSection from "./components/WhyUsSection";
 import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
@@ -110,6 +111,7 @@ function PublicSite() {
           <AboutSection />
           <ServicesSection />
           <ProductsSection products={publicProducts} />
+          <OurWorkSection />
           <WhyUsSection />
           <ContactSection />
         </main>

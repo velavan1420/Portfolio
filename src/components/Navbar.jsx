@@ -66,7 +66,7 @@ export default function Navbar({ activeSection }) {
                 .filter(Boolean)
                 .join(" ");
 
-              const isRouteLink = item.to === "/portfolio" || (item.to === "/" && isPortfolioRoute);
+              const isRouteLink = item.to === "/" && isPortfolioRoute;
 
               return (
                 <li key={`${item.id}-${item.label}`}>

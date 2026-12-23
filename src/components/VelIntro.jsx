@@ -49,6 +49,7 @@ export default function VelIntro({ onComplete }) {
           trailRight: trailRightRef.current,
           theme: "dark",
           onComplete: () => {
+            document.body.style.overflow = prevOverflow;
             if (!cancelled) onComplete?.();
           }
         })
