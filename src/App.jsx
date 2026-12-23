@@ -8,7 +8,6 @@ import VelIntro from "./components/VelIntro";
 import HeroSection from "./components/HeroSection";
 import AboutSection from "./components/AboutSection";
 import ServicesSection from "./components/ServicesSection";
-import ProductsSection from "./components/ProductsSection";
 import OurWorkSection from "./components/OurWorkSection";
 import WhyUsSection from "./components/WhyUsSection";
 import ContactSection from "./components/ContactSection";
@@ -36,21 +35,8 @@ function PublicSite() {
   const [introComplete, setIntroComplete] = useState(() => prefersReducedMotion());
   const [introRunId, setIntroRunId] = useState(0);
   const [activeSection, setActiveSection] = useState("home");
-  const [publicProducts, setPublicProducts] = useState([]);
 
   useScrollReveal();
-
-  useEffect(() => {
-    apiRequest("/public/home", { method: "GET" })
-      .then((res) => {
-        if (Array.isArray(res?.products)) {
-          setPublicProducts(res.products);
-        }
-      })
-      .catch(() => {
-        // Public site gracefully falls back to static siteData when backend is offline
-      });
-  }, []);
 
   useEffect(() => {
     if (!introComplete) return;
@@ -107,7 +93,6 @@ function PublicSite() {
           <HeroSection onReplayIntro={handleReplayIntro} canReplay={canReplay} />
           <AboutSection />
           <ServicesSection />
-          <ProductsSection products={publicProducts} />
           <OurWorkSection />
           <WhyUsSection />
           <ContactSection />
