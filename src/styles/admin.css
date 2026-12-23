@@ -567,7 +567,8 @@
   border: 1px solid var(--border-accent);
 }
 
-.admin-image-thumb img {
+.admin-image-thumb img,
+.admin-image-thumb video {
   width: 100%;
   height: 100%;
   object-fit: cover;

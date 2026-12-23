@@ -31,11 +31,13 @@ export function VelNavMark({ className = "brand-vel-nav", width = 38, height = 4
       <path
         d="M36 44C44 32 54 18 68 10C66 24 56 36 42 44Z"
         fill={`url(#${featherId})`}
-        fillOpacity="0.9"
+        fillOpacity="0.92"
       />
-      <ellipse cx="61" cy="18" rx="4.5" ry="6.5" transform="rotate(32 61 18)" fill="#F59E0B" />
-      <ellipse cx="61" cy="18" rx="2.6" ry="3.8" transform="rotate(32 61 18)" fill="#06B6D4" />
-      <ellipse cx="61" cy="18" rx="1.4" ry="2.2" transform="rotate(32 61 18)" fill="#090909" />
+      <path d="M44 34L54 27M48 28L59 22M41 38L49 34" stroke="#34D399" strokeWidth="0.9" strokeLinecap="round" />
+      <path d="M36 44C46 31 56 20 64 14" stroke="#F59E0B" strokeWidth="1.1" strokeLinecap="round" />
+      <ellipse cx="61" cy="18" rx="4.8" ry="6.8" transform="rotate(32 61 18)" fill="#F59E0B" />
+      <ellipse cx="61" cy="18" rx="3" ry="4.3" transform="rotate(32 61 18)" fill="#06B6D4" />
+      <ellipse cx="61" cy="18" rx="1.6" ry="2.4" transform="rotate(32 61 18)" fill="#090909" />
 
       {/* Vel ONLY flipped upside down (spearhead UP, handle DOWN); peacock feather stays as-is */}
       <g transform="rotate(180 32 48)">

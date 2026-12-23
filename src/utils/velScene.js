@@ -82,8 +82,8 @@ function createOmMedallionTexture() {
  * textures with individual barbule strands and iridescent blue/teal/green/gold eye.
  */
 function createPeacockFeatherTextures() {
-  const w = 256;
-  const h = 512;
+  const w = 512;
+  const h = 1024;
 
   const colorCanvas = document.createElement("canvas");
   colorCanvas.width = w;
@@ -98,90 +98,94 @@ function createPeacockFeatherTextures() {
   aCtx.fillStyle = "#000000";
   aCtx.fillRect(0, 0, w, h);
 
-  // Draw individual radiating feather barbule strands from the central rachis
-  const totalStrands = 170;
+  // Fine radiating barbule strands with natural turquoise, emerald, sapphire & gold iridescence
+  const totalStrands = 260;
   for (let i = 0; i < totalStrands; i++) {
     const t = i / totalStrands;
-    const yStart = h * 0.94 - t * (h * 0.84);
-    const spread = Math.sin(Math.pow(t, 0.72) * Math.PI) * (w * 0.44) + 10;
-    const rise = 28 + t * 52;
+    const yStart = h * 0.95 - t * (h * 0.85);
+    const spread = Math.sin(Math.pow(t, 0.7) * Math.PI) * (w * 0.45) + 18;
+    const rise = 48 + t * 96;
 
     [-1, 1].forEach((dir) => {
       const x0 = w * 0.5;
       const x1 = w * 0.5 + dir * spread;
       const y1 = yStart - rise;
 
-      // Iridescent teal -> emerald -> royal blue -> gold tip gradient per strand
       const strandGrad = cCtx.createLinearGradient(x0, yStart, x1, y1);
-      if (t > 0.65) {
+      if (t > 0.62) {
         strandGrad.addColorStop(0, "#10b981");
-        strandGrad.addColorStop(0.5, "#0ea5e9");
-        strandGrad.addColorStop(0.85, "#1d4ed8");
-        strandGrad.addColorStop(1, "#d4af37");
+        strandGrad.addColorStop(0.38, "#06b6d4");
+        strandGrad.addColorStop(0.76, "#1d4ed8");
+        strandGrad.addColorStop(1, "#f59e0b");
       } else {
-        strandGrad.addColorStop(0, "#059669");
-        strandGrad.addColorStop(0.55, "#0284c7");
-        strandGrad.addColorStop(1, "#d4af37");
+        strandGrad.addColorStop(0, "#047857");
+        strandGrad.addColorStop(0.5, "#0284c7");
+        strandGrad.addColorStop(0.86, "#0ea5e9");
+        strandGrad.addColorStop(1, "#d97706");
       }
 
       cCtx.strokeStyle = strandGrad;
-      cCtx.lineWidth = 1.65;
+      cCtx.lineWidth = i % 3 === 0 ? 2.4 : 1.7;
       cCtx.beginPath();
       cCtx.moveTo(x0, yStart);
-      cCtx.quadraticCurveTo(x0 + dir * spread * 0.55, yStart - rise * 0.45, x1, y1);
+      cCtx.quadraticCurveTo(x0 + dir * spread * 0.56, yStart - rise * 0.42, x1, y1);
       cCtx.stroke();
 
-      // Alpha mask for crisp separated feather barbs
-      aCtx.strokeStyle = i % 7 === 0 ? "#b0b0b0" : "#ffffff";
-      aCtx.lineWidth = 1.5;
+      // Natural feathered spacing in alpha mask
+      aCtx.strokeStyle = i % 9 === 0 ? "#8a8a8a" : i % 5 === 0 ? "#d0d0d0" : "#ffffff";
+      aCtx.lineWidth = 2.0;
       aCtx.beginPath();
       aCtx.moveTo(x0, yStart);
-      aCtx.quadraticCurveTo(x0 + dir * spread * 0.55, yStart - rise * 0.45, x1, y1);
+      aCtx.quadraticCurveTo(x0 + dir * spread * 0.56, yStart - rise * 0.42, x1, y1);
       aCtx.stroke();
     });
   }
 
-  // Peacock Eye (Ocellus) near the upper crown
+  // Detailed Peacock Eye (Ocellus)
   const eyeX = w * 0.5;
   const eyeY = h * 0.25;
 
-  // Solid alpha backing under the eye
   aCtx.fillStyle = "#ffffff";
   aCtx.beginPath();
-  aCtx.ellipse(eyeX, eyeY, 56, 74, 0, 0, Math.PI * 2);
+  aCtx.ellipse(eyeX, eyeY, 114, 152, 0, 0, Math.PI * 2);
   aCtx.fill();
 
-  // Outer golden-bronze halo
-  const haloGrad = cCtx.createRadialGradient(eyeX, eyeY, 18, eyeX, eyeY, 60);
-  haloGrad.addColorStop(0, "#f5d77f");
-  haloGrad.addColorStop(0.65, "#c59424");
-  haloGrad.addColorStop(0.88, "#10b981");
+  // Outer bronze-gold & emerald halo
+  const haloGrad = cCtx.createRadialGradient(eyeX, eyeY, 36, eyeX, eyeY, 124);
+  haloGrad.addColorStop(0, "#fde68a");
+  haloGrad.addColorStop(0.52, "#d97706");
+  haloGrad.addColorStop(0.76, "#10b981");
+  haloGrad.addColorStop(0.92, "#0284c7");
   haloGrad.addColorStop(1, "rgba(14, 165, 233, 0)");
   cCtx.fillStyle = haloGrad;
   cCtx.beginPath();
-  cCtx.ellipse(eyeX, eyeY, 58, 76, 0, 0, Math.PI * 2);
+  cCtx.ellipse(eyeX, eyeY, 120, 156, 0, 0, Math.PI * 2);
   cCtx.fill();
 
-  // Turquoise-teal ring
-  cCtx.fillStyle = "#06b6d4";
+  // Turquoise-teal iridescent ring
+  const tealGrad = cCtx.createRadialGradient(eyeX, eyeY - 10, 18, eyeX, eyeY, 84);
+  tealGrad.addColorStop(0, "#22d3ee");
+  tealGrad.addColorStop(0.7, "#06b6d4");
+  tealGrad.addColorStop(1, "#0d9488");
+  cCtx.fillStyle = tealGrad;
   cCtx.beginPath();
-  cCtx.ellipse(eyeX, eyeY, 37, 50, 0, 0, Math.PI * 2);
+  cCtx.ellipse(eyeX, eyeY, 76, 102, 0, 0, Math.PI * 2);
   cCtx.fill();
 
-  // Deep royal-blue / midnight-navy heart pupil
-  const pupilGrad = cCtx.createRadialGradient(eyeX, eyeY + 4, 4, eyeX, eyeY, 28);
-  pupilGrad.addColorStop(0, "#050b1f");
-  pupilGrad.addColorStop(0.65, "#1e3a8a");
+  // Deep royal-blue / sapphire heart pupil
+  const pupilGrad = cCtx.createRadialGradient(eyeX, eyeY + 8, 8, eyeX, eyeY + 6, 56);
+  pupilGrad.addColorStop(0, "#030712");
+  pupilGrad.addColorStop(0.58, "#1e3a8a");
   pupilGrad.addColorStop(1, "#2563eb");
   cCtx.fillStyle = pupilGrad;
   cCtx.beginPath();
-  cCtx.ellipse(eyeX, eyeY + 3, 22, 31, 0, 0, Math.PI * 2);
+  cCtx.ellipse(eyeX, eyeY + 6, 44, 62, 0, 0, Math.PI * 2);
   cCtx.fill();
 
-  // Specular highlight dot on the eye
-  cCtx.fillStyle = "rgba(255, 248, 220, 0.72)";
+  // Soft specular highlight on the eye
+  cCtx.fillStyle = "rgba(255, 250, 230, 0.78)";
   cCtx.beginPath();
-  cCtx.ellipse(eyeX - 7, eyeY - 10, 4.5, 7, -0.25, 0, Math.PI * 2);
+  cCtx.ellipse(eyeX - 14, eyeY - 20, 9, 14, -0.25, 0, Math.PI * 2);
   cCtx.fill();
 
   const map = new THREE.CanvasTexture(colorCanvas);
@@ -230,14 +234,18 @@ function buildPeacockFeather(polishedGoldMaterial) {
   vaneGeo.computeVertexNormals();
   geometries.push(vaneGeo);
 
-  const vaneMat = new THREE.MeshStandardMaterial({
+  const vaneMat = new THREE.MeshPhysicalMaterial({
     map,
     alphaMap,
-    alphaTest: 0.22,
+    alphaTest: 0.18,
     side: THREE.DoubleSide,
-    roughness: 0.32,
-    metalness: 0.45,
-    envMapIntensity: 1.5
+    roughness: 0.26,
+    metalness: 0.42,
+    clearcoat: 0.28,
+    clearcoatRoughness: 0.18,
+    iridescence: 0.55,
+    iridescenceIOR: 1.35,
+    envMapIntensity: 1.75
   });
   materials.push(vaneMat);
 

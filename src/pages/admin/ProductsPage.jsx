@@ -6,17 +6,8 @@ import MediaUploader from "../../components/admin/MediaUploader";
 
 const EMPTY_PRODUCT = {
   name: "",
-  slug: "",
   description: "",
-  specifications: "",
   category: "Hardware",
-  price: "",
-  discountPrice: "",
-  stock: 0,
-  availability: "in_stock",
-  sku: "",
-  status: "draft",
-  featured: false,
   images: []
 };
 
@@ -25,7 +16,7 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_PRODUCT);
   const [showForm, setShowForm] = useState(false);
@@ -41,7 +32,7 @@ export default function ProductsPage() {
     try {
       const params = new URLSearchParams();
       if (search.trim()) params.set("search", search.trim());
-      if (statusFilter !== "all") params.set("status", statusFilter);
+      if (categoryFilter !== "all") params.set("category", categoryFilter);
       const res = await apiRequest(`/products?${params.toString()}`, { method: "GET" });
       setItems(res.items || []);
     } catch (err) {
@@ -49,7 +40,7 @@ export default function ProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter]);
+  }, [search, categoryFilter]);
 
   useEffect(() => {
     loadProducts();
@@ -65,17 +56,8 @@ export default function ProductsPage() {
     setEditingId(item._id);
     setForm({
       name: item.name || "",
-      slug: item.slug || "",
       description: item.description || "",
-      specifications: item.specifications || "",
-      category: item.category || "",
-      price: item.price ?? "",
-      discountPrice: item.discountPrice ?? "",
-      stock: item.stock ?? 0,
-      availability: item.availability || "in_stock",
-      sku: item.sku || "",
-      status: item.status || "draft",
-      featured: Boolean(item.featured),
+      category: item.category === "Software" ? "Software" : "Hardware",
       images: item.images || []
     });
     setShowForm(true);
@@ -86,10 +68,10 @@ export default function ProductsPage() {
     setSaving(true);
     try {
       const payload = {
-        ...form,
-        price: Number(form.price),
-        discountPrice: form.discountPrice === "" ? null : Number(form.discountPrice),
-        stock: Number(form.stock || 0)
+        name: form.name.trim(),
+        description: form.description.trim(),
+        category: form.category,
+        images: form.images
       };
 
       if (editingId) {
@@ -127,8 +109,8 @@ export default function ProductsPage() {
     <div className="admin-page">
       <div className="admin-page-header">
         <div>
-          <h1>Own Physical Products</h1>
-          <p className="admin-muted">Manage Velavan Websites&apos; own physical product catalog.</p>
+          <h1>Own Products</h1>
+          <p className="admin-muted">Manage Velavan Websites&apos; own product catalog.</p>
         </div>
         <button type="button" className="admin-btn admin-btn-primary" onClick={openNew}>
           + Add Product
@@ -138,14 +120,14 @@ export default function ProductsPage() {
       <div className="admin-toolbar">
         <input
           type="search"
-          placeholder="Search by name, SKU, or category..."
+          placeholder="Search by product name or category..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="all">All Statuses</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
+        <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+          <option value="all">All Categories</option>
+          <option value="Hardware">Hardware</option>
+          <option value="Software">Software</option>
         </select>
       </div>
 
@@ -164,70 +146,14 @@ export default function ProductsPage() {
               />
             </div>
             <div className="admin-field">
-              <label>SKU / Code *</label>
-              <input
-                required
-                value={form.sku}
-                onChange={(e) => setForm({ ...form, sku: e.target.value })}
-              />
-            </div>
-            <div className="admin-field">
               <label>Category *</label>
-              <input
+              <select
                 required
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-              />
-            </div>
-            <div className="admin-field">
-              <label>Price *</label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                required
-                value={form.price}
-                onChange={(e) => setForm({ ...form, price: e.target.value })}
-              />
-            </div>
-            <div className="admin-field">
-              <label>Discount Price</label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                value={form.discountPrice}
-                onChange={(e) => setForm({ ...form, discountPrice: e.target.value })}
-              />
-            </div>
-            <div className="admin-field">
-              <label>Stock Quantity</label>
-              <input
-                type="number"
-                min="0"
-                value={form.stock}
-                onChange={(e) => setForm({ ...form, stock: e.target.value })}
-              />
-            </div>
-            <div className="admin-field">
-              <label>Availability</label>
-              <select
-                value={form.availability}
-                onChange={(e) => setForm({ ...form, availability: e.target.value })}
               >
-                <option value="in_stock">In Stock</option>
-                <option value="out_of_stock">Out of Stock</option>
-                <option value="preorder">Pre-order</option>
-              </select>
-            </div>
-            <div className="admin-field">
-              <label>Status</label>
-              <select
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value })}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Software">Software</option>
               </select>
             </div>
           </div>
@@ -243,33 +169,16 @@ export default function ProductsPage() {
           </div>
 
           <div className="admin-field">
-            <label>Specifications</label>
-            <textarea
-              rows="2"
-              value={form.specifications}
-              onChange={(e) => setForm({ ...form, specifications: e.target.value })}
-            />
-          </div>
-
-          <div className="admin-field">
-            <label>Product Images</label>
+            <label>Add Media (JPG, JPEG, PNG, WEBP images or MP4, WEBM, MOV videos)</label>
             <MediaUploader
               images={form.images}
               folder="products"
               entityType="product"
               multiple
+              allowVideo
               onChange={(imgs) => setForm({ ...form, images: imgs })}
             />
           </div>
-
-          <label className="admin-checkbox">
-            <input
-              type="checkbox"
-              checked={form.featured}
-              onChange={(e) => setForm({ ...form, featured: e.target.checked })}
-            />
-            <span>Featured Product</span>
-          </label>
 
           <div className="admin-form-actions">
             <button
@@ -296,11 +205,8 @@ export default function ProductsPage() {
             <thead>
               <tr>
                 <th>Product</th>
-                <th>SKU</th>
                 <th>Category</th>
-                <th>Price</th>
-                <th>Stock</th>
-                <th>Status</th>
+                <th>Media</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -309,24 +215,9 @@ export default function ProductsPage() {
                 <tr key={item._id}>
                   <td>
                     <strong>{item.name}</strong>
-                    {item.featured && <span className="admin-badge admin-badge-gold">Featured</span>}
                   </td>
-                  <td>{item.sku}</td>
                   <td>{item.category}</td>
-                  <td>
-                    {item.discountPrice != null ? (
-                      <>
-                        <strong>₹{item.discountPrice}</strong>{" "}
-                        <s className="admin-muted">₹{item.price}</s>
-                      </>
-                    ) : (
-                      `₹${item.price}`
-                    )}
-                  </td>
-                  <td>{item.stock}</td>
-                  <td>
-                    <span className={`admin-badge admin-badge-${item.status}`}>{item.status}</span>
-                  </td>
+                  <td>{item.images?.length || 0} file(s)</td>
                   <td className="admin-actions-cell">
                     <button
                       type="button"

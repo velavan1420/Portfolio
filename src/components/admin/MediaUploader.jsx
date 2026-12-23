@@ -2,14 +2,24 @@ import { useRef, useState } from "react";
 import { apiRequest } from "../../services/apiClient";
 import { useToast } from "../../context/ToastContext";
 
+const IMAGE_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
+const VIDEO_MIME = new Set(["video/mp4", "video/webm", "video/quicktime"]);
+
+function isVideoMedia(item) {
+  if (item?.resourceType === "video") return true;
+  return /\.(mp4|webm|mov)(\?.*)?$/i.test(item?.url || "");
+}
+
 export default function MediaUploader({
   images = [],
   folder = "general",
   entityType = "general",
   multiple = false,
+  allowVideo = false,
   onChange
 }) {
   const [uploading, setUploading] = useState(false);
+  const [progressText, setProgressText] = useState("");
   const inputRef = useRef(null);
   const { addToast } = useToast();
 
@@ -18,15 +28,31 @@ export default function MediaUploader({
     if (files.length === 0) return;
 
     setUploading(true);
+    setProgressText(`Preparing ${files.length} file(s)...`);
+
     try {
       const uploaded = [];
-      for (const file of files) {
-        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-          throw new Error(`"${file.name}" must be a JPG, JPEG, PNG, or WEBP image.`);
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const isImg = IMAGE_MIME.has(file.type);
+        const isVid = allowVideo && VIDEO_MIME.has(file.type);
+
+        if (!isImg && !isVid) {
+          throw new Error(
+            allowVideo
+              ? `"${file.name}" must be JPG, JPEG, PNG, WEBP, MP4, WEBM, or MOV.`
+              : `"${file.name}" must be a JPG, JPEG, PNG, or WEBP image.`
+          );
         }
-        if (file.size > 5 * 1024 * 1024) {
-          throw new Error(`"${file.name}" exceeds the 5MB size limit.`);
+
+        const maxBytes = isVid ? 50 * 1024 * 1024 : 5 * 1024 * 1024;
+        if (file.size > maxBytes) {
+          throw new Error(
+            `"${file.name}" exceeds the ${isVid ? "50MB video" : "5MB image"} limit.`
+          );
         }
+
+        setProgressText(`Uploading ${i + 1} of ${files.length}...`);
 
         const formData = new FormData();
         formData.append("file", file);
@@ -41,17 +67,19 @@ export default function MediaUploader({
         uploaded.push({
           url: res.media.url,
           publicId: res.media.publicId,
-          mediaId: res.media._id
+          mediaId: res.media._id,
+          resourceType: res.media.resourceType || (isVid ? "video" : "image")
         });
       }
 
       const next = multiple ? [...images, ...uploaded] : uploaded.slice(0, 1);
       onChange(next);
-      addToast(`Uploaded ${uploaded.length} image(s) to Cloudinary.`, "success");
+      addToast(`Uploaded ${uploaded.length} media file(s).`, "success");
     } catch (err) {
-      addToast(err.message || "Image upload failed.", "error");
+      addToast(err.message || "Media upload failed.", "error");
     } finally {
       setUploading(false);
+      setProgressText("");
       if (inputRef.current) inputRef.current.value = "";
     }
   }
@@ -65,10 +93,14 @@ export default function MediaUploader({
       try {
         await apiRequest(`/media/${target.mediaId}`, { method: "DELETE" });
       } catch (_err) {
-        // Non-blocking cleanup if media is referenced elsewhere
+        // Non-blocking cleanup
       }
     }
   }
+
+  const acceptAttr = allowVideo
+    ? "image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+    : "image/jpeg,image/png,image/webp";
 
   return (
     <div className="admin-uploader">
@@ -76,24 +108,28 @@ export default function MediaUploader({
         <input
           ref={inputRef}
           type="file"
-          accept="image/png,image/jpeg,image/webp,image/avif"
+          accept={acceptAttr}
           multiple={multiple}
           onChange={handleFileSelect}
           disabled={uploading}
         />
-        {uploading && <span className="admin-muted">Uploading to Cloudinary...</span>}
+        {uploading && <span className="admin-muted">{progressText}</span>}
       </div>
 
       {images.length > 0 && (
         <div className="admin-image-grid">
           {images.map((img, idx) => (
             <div className="admin-image-thumb" key={`${img.publicId || img.url}-${idx}`}>
-              <img src={img.url} alt={`Upload ${idx + 1}`} loading="lazy" />
+              {isVideoMedia(img) ? (
+                <video src={img.url} muted playsInline controls />
+              ) : (
+                <img src={img.url} alt={`Upload ${idx + 1}`} loading="lazy" />
+              )}
               <button
                 type="button"
                 className="admin-thumb-remove"
                 onClick={() => handleRemove(idx)}
-                aria-label="Remove image"
+                aria-label="Remove media"
               >
                 &times;
               </button>

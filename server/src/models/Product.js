@@ -1,10 +1,11 @@
 import mongoose from "mongoose";
 
-const imageRefSchema = new mongoose.Schema(
+const mediaRefSchema = new mongoose.Schema(
   {
     url: { type: String, required: true },
     publicId: { type: String, default: "" },
-    mediaId: { type: mongoose.Schema.Types.ObjectId, ref: "Media" }
+    mediaId: { type: mongoose.Schema.Types.ObjectId, ref: "Media" },
+    resourceType: { type: String, enum: ["image", "video"], default: "image" }
   },
   { _id: false }
 );
@@ -16,20 +17,20 @@ const productSchema = new mongoose.Schema(
     description: { type: String, required: true, trim: true },
     specifications: { type: String, default: "", trim: true },
     category: { type: String, required: true, trim: true, index: true },
-    price: { type: Number, required: true, min: 0 },
+    price: { type: Number, default: 0, min: 0 },
     discountPrice: { type: Number, default: null, min: 0 },
-    images: { type: [imageRefSchema], default: [] },
+    images: { type: [mediaRefSchema], default: [] },
     stock: { type: Number, default: 0, min: 0 },
     availability: {
       type: String,
       enum: ["in_stock", "out_of_stock", "preorder"],
       default: "in_stock"
     },
-    sku: { type: String, required: true, unique: true, trim: true },
+    sku: { type: String, default: undefined, sparse: true, unique: true, trim: true },
     status: {
       type: String,
       enum: ["draft", "published"],
-      default: "draft",
+      default: "published",
       index: true
     },
     featured: { type: Boolean, default: false, index: true },
@@ -38,6 +39,6 @@ const productSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-productSchema.index({ name: "text", sku: "text", category: "text" });
+productSchema.index({ name: "text", category: "text" });
 
 export default mongoose.model("Product", productSchema);

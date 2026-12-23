@@ -19,7 +19,8 @@
   --accent-soft: rgba(232, 93, 32, 0.11);
   --border-color: #e7e2da;
   --border-accent: rgba(232, 93, 32, 0.35);
-  --header-bg: rgba(250, 250, 248, 0.94);
+  --header-bg: rgba(255, 255, 255, 0.97);
+  --header-shadow: 0 4px 20px rgba(23, 23, 23, 0.08);
   --mobile-nav-bg: rgba(250, 250, 248, 0.98);
   --input-bg: #ffffff;
   --code-bg: #1c1917;
@@ -72,7 +73,8 @@
   --accent-soft: rgba(255, 107, 44, 0.14);
   --border-color: #303036;
   --border-accent: rgba(245, 166, 35, 0.38);
-  --header-bg: rgba(11, 11, 13, 0.92);
+  --header-bg: rgba(14, 14, 18, 0.97);
+  --header-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
   --mobile-nav-bg: rgba(11, 11, 13, 0.98);
   --input-bg: #141416;
   --code-bg: #0b0b0d;
@@ -284,7 +286,10 @@ textarea {
   z-index: 900;
   height: var(--header-height);
   background-color: var(--header-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--header-shadow);
   transition: background-color 0.24s ease, border-color 0.24s ease;
 }
 
@@ -332,16 +337,18 @@ textarea {
 
 .nav-link {
   font-size: 0.94rem;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: var(--text-primary);
+  opacity: 0.86;
   position: relative;
   padding: 6px 0;
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), opacity var(--transition-fast);
 }
 
 .nav-link:hover,
 .nav-link.active {
-  color: var(--gold-light);
+  color: var(--accent);
+  opacity: 1;
 }
 
 .nav-link::after {

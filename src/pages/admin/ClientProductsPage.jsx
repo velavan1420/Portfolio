@@ -8,10 +8,8 @@ const EMPTY_CLIENT_PRODUCT = {
   clientId: "",
   name: "",
   description: "",
-  category: "",
+  category: "Hardware",
   price: "",
-  availability: "in_stock",
-  status: "draft",
   images: []
 };
 
@@ -20,7 +18,7 @@ export default function ClientProductsPage() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [clientFilter, setClientFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -42,7 +40,7 @@ export default function ClientProductsPage() {
     try {
       const params = new URLSearchParams();
       if (clientFilter) params.set("clientId", clientFilter);
-      if (statusFilter !== "all") params.set("status", statusFilter);
+      if (categoryFilter !== "all") params.set("category", categoryFilter);
       if (search.trim()) params.set("search", search.trim());
       const res = await apiRequest(`/client-products?${params.toString()}`, { method: "GET" });
       setItems(res.items || []);
@@ -51,7 +49,7 @@ export default function ClientProductsPage() {
     } finally {
       setLoading(false);
     }
-  }, [clientFilter, statusFilter, search, addToast]);
+  }, [clientFilter, categoryFilter, search, addToast]);
 
   useEffect(() => {
     loadItems();
@@ -69,10 +67,8 @@ export default function ClientProductsPage() {
       clientId: item.clientId?._id || item.clientId || "",
       name: item.name || "",
       description: item.description || "",
-      category: item.category || "",
+      category: item.category === "Software" ? "Software" : "Hardware",
       price: item.price ?? "",
-      availability: item.availability || "in_stock",
-      status: item.status || "draft",
       images: item.images || []
     });
     setShowForm(true);
@@ -87,7 +83,14 @@ export default function ClientProductsPage() {
 
     setSaving(true);
     try {
-      const payload = { ...form, price: Number(form.price) };
+      const payload = {
+        clientId: form.clientId,
+        name: form.name.trim(),
+        description: form.description.trim(),
+        category: form.category,
+        price: form.price === "" ? 0 : Number(form.price),
+        images: form.images
+      };
       if (editingId) {
         await apiRequest(`/client-products/${editingId}`, { method: "PUT", body: payload });
         addToast("Client product updated.", "success");
@@ -153,10 +156,10 @@ export default function ClientProductsPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="all">All Statuses</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
+        <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+          <option value="all">All Categories</option>
+          <option value="Hardware">Hardware</option>
+          <option value="Software">Software</option>
         </select>
       </div>
 
@@ -189,42 +192,24 @@ export default function ClientProductsPage() {
             </div>
             <div className="admin-field">
               <label>Category *</label>
-              <input
+              <select
                 required
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-              />
+              >
+                <option value="Hardware">Hardware</option>
+                <option value="Software">Software</option>
+              </select>
             </div>
             <div className="admin-field">
-              <label>Price *</label>
+              <label>Price (Optional)</label>
               <input
                 type="number"
                 min="0"
                 step="0.01"
-                required
                 value={form.price}
                 onChange={(e) => setForm({ ...form, price: e.target.value })}
               />
-            </div>
-            <div className="admin-field">
-              <label>Availability</label>
-              <select
-                value={form.availability}
-                onChange={(e) => setForm({ ...form, availability: e.target.value })}
-              >
-                <option value="in_stock">In Stock</option>
-                <option value="out_of_stock">Out of Stock</option>
-              </select>
-            </div>
-            <div className="admin-field">
-              <label>Status</label>
-              <select
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value })}
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-              </select>
             </div>
           </div>
 
@@ -238,12 +223,13 @@ export default function ClientProductsPage() {
           </div>
 
           <div className="admin-field">
-            <label>Product Images</label>
+            <label>Add Media (JPG, JPEG, PNG, WEBP images or MP4, WEBM, MOV videos)</label>
             <MediaUploader
               images={form.images}
               folder="client-products"
               entityType="client_product"
               multiple
+              allowVideo
               onChange={(imgs) => setForm({ ...form, images: imgs })}
             />
           </div>
@@ -275,8 +261,7 @@ export default function ClientProductsPage() {
                 <th>Product</th>
                 <th>Client Store</th>
                 <th>Category</th>
-                <th>Price</th>
-                <th>Status</th>
+                <th>Media</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -288,10 +273,7 @@ export default function ClientProductsPage() {
                   </td>
                   <td>{item.clientId?.businessName || "—"}</td>
                   <td>{item.category}</td>
-                  <td>₹{item.price}</td>
-                  <td>
-                    <span className={`admin-badge admin-badge-${item.status}`}>{item.status}</span>
-                  </td>
+                  <td>{item.images?.length || 0} file(s)</td>
                   <td className="admin-actions-cell">
                     <button
                       type="button"

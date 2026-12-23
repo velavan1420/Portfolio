@@ -19,14 +19,12 @@ function makeSlug(name, providedSlug) {
 
 router.get("/", requireAuth, async (req, res) => {
   try {
-    const { search, status, category } = req.query;
+    const { search, category } = req.query;
     const filter = { deletedAt: null };
-    if (status && ["draft", "published"].includes(status)) filter.status = status;
     if (category) filter.category = category;
     if (search) {
       filter.$or = [
         { name: { $regex: search, $options: "i" } },
-        { sku: { $regex: search, $options: "i" } },
         { category: { $regex: search, $options: "i" } }
       ];
     }
@@ -55,22 +53,28 @@ router.post(
   [
     body("name").trim().notEmpty().withMessage("Product name is required."),
     body("description").trim().notEmpty().withMessage("Description is required."),
-    body("category").trim().notEmpty().withMessage("Category is required."),
-    body("sku").trim().notEmpty().withMessage("SKU is required."),
-    body("price").isFloat({ min: 0 }).withMessage("Valid price is required.")
+    body("category")
+      .isIn(["Hardware", "Software"])
+      .withMessage("Category must be Hardware or Software.")
   ],
   handleValidation,
   async (req, res) => {
     try {
-      const item = await Product.create({
-        ...req.body,
+      const payload = {
+        name: req.body.name,
+        description: req.body.description,
+        category: req.body.category,
+        images: Array.isArray(req.body.images) ? req.body.images : [],
+        status: "published",
         slug: makeSlug(req.body.name, req.body.slug)
-      });
+      };
+
+      const item = await Product.create(payload);
       await logAudit(req, { action: "Created Product", entityType: "Product", entityId: item._id });
       return res.status(201).json({ item });
     } catch (err) {
       if (err.code === 11000) {
-        return res.status(409).json({ message: "A product with this SKU or slug already exists." });
+        return res.status(409).json({ message: "A product with this slug already exists." });
       }
       return res.status(400).json({ message: "Could not create product." });
     }
@@ -83,14 +87,20 @@ router.put(
   verifyCsrf,
   [
     body("name").trim().notEmpty().withMessage("Product name is required."),
-    body("price").isFloat({ min: 0 }).withMessage("Valid price is required.")
+    body("description").trim().notEmpty().withMessage("Description is required."),
+    body("category")
+      .isIn(["Hardware", "Software"])
+      .withMessage("Category must be Hardware or Software.")
   ],
   handleValidation,
   async (req, res) => {
     try {
-      const updates = { ...req.body };
-      delete updates._id;
-      delete updates.deletedAt;
+      const updates = {
+        name: req.body.name,
+        description: req.body.description,
+        category: req.body.category,
+        images: Array.isArray(req.body.images) ? req.body.images : []
+      };
 
       const item = await Product.findOneAndUpdate(
         { _id: req.params.id, deletedAt: null },

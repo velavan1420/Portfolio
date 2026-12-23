@@ -11,10 +11,9 @@ const router = Router();
 
 router.get("/", requireAuth, async (req, res) => {
   try {
-    const { clientId, status, category, search } = req.query;
+    const { clientId, category, search } = req.query;
     const filter = { deletedAt: null };
     if (clientId) filter.clientId = clientId;
-    if (status && ["draft", "published"].includes(status)) filter.status = status;
     if (category) filter.category = category;
     if (search) {
       filter.$or = [
@@ -40,8 +39,10 @@ router.post(
   [
     body("clientId").isMongoId().withMessage("Valid client ID is required."),
     body("name").trim().notEmpty().withMessage("Product name is required."),
-    body("category").trim().notEmpty().withMessage("Category is required."),
-    body("price").isFloat({ min: 0 }).withMessage("Valid price is required.")
+    body("category")
+      .isIn(["Hardware", "Software"])
+      .withMessage("Category must be Hardware or Software."),
+    body("price").optional({ values: "falsy" }).isFloat({ min: 0 }).withMessage("Valid price is required.")
   ],
   handleValidation,
   async (req, res) => {
@@ -51,7 +52,17 @@ router.post(
         return res.status(404).json({ message: "Associated client store was not found." });
       }
 
-      const item = await ClientProduct.create(req.body);
+      const payload = {
+        clientId: req.body.clientId,
+        name: req.body.name,
+        description: req.body.description || "",
+        category: req.body.category,
+        price: Number(req.body.price || 0),
+        images: Array.isArray(req.body.images) ? req.body.images : [],
+        status: "published"
+      };
+
+      const item = await ClientProduct.create(payload);
       await logAudit(req, {
         action: "Created Client Product",
         entityType: "ClientProduct",
@@ -71,7 +82,10 @@ router.put(
   [
     body("clientId").isMongoId().withMessage("Valid client ID is required."),
     body("name").trim().notEmpty().withMessage("Product name is required."),
-    body("price").isFloat({ min: 0 }).withMessage("Valid price is required.")
+    body("category")
+      .isIn(["Hardware", "Software"])
+      .withMessage("Category must be Hardware or Software."),
+    body("price").optional({ values: "falsy" }).isFloat({ min: 0 }).withMessage("Valid price is required.")
   ],
   handleValidation,
   async (req, res) => {
@@ -81,9 +95,14 @@ router.put(
         return res.status(404).json({ message: "Associated client store was not found." });
       }
 
-      const updates = { ...req.body };
-      delete updates._id;
-      delete updates.deletedAt;
+      const updates = {
+        clientId: req.body.clientId,
+        name: req.body.name,
+        description: req.body.description || "",
+        category: req.body.category,
+        price: Number(req.body.price || 0),
+        images: Array.isArray(req.body.images) ? req.body.images : []
+      };
 
       const item = await ClientProduct.findOneAndUpdate(
         { _id: req.params.id, deletedAt: null },
