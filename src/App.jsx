@@ -25,7 +25,6 @@ const ProductsPage = lazy(() => import("./pages/admin/ProductsPage"));
 const ClientProductsPage = lazy(() => import("./pages/admin/ClientProductsPage"));
 const ClientsPage = lazy(() => import("./pages/admin/ClientsPage"));
 const EnquiriesPage = lazy(() => import("./pages/admin/EnquiriesPage"));
-const MediaLibraryPage = lazy(() => import("./pages/admin/MediaLibraryPage"));
 const SettingsPage = lazy(() => import("./pages/admin/SettingsPage"));
 
 function prefersReducedMotion() {
@@ -148,7 +147,6 @@ export default function App() {
                   <Route path="client-products" element={<ClientProductsPage />} />
                   <Route path="clients" element={<ClientsPage />} />
                   <Route path="enquiries" element={<EnquiriesPage />} />
-                  <Route path="media" element={<MediaLibraryPage />} />
                   <Route path="settings" element={<SettingsPage />} />
                 </Route>
               </Route>

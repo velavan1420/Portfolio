@@ -11,7 +11,6 @@ const ADMIN_NAV_ITEMS = [
   { to: "/admin/client-products", label: "Client Products" },
   { to: "/admin/clients", label: "Clients" },
   { to: "/admin/enquiries", label: "Enquiries" },
-  { to: "/admin/media", label: "Media Library" },
   { to: "/admin/settings", label: "Website Settings" }
 ];
 
