@@ -2,18 +2,22 @@
 node_modules/
 server/node_modules/
 
-# Production build
+# Build
 dist/
 
-# Environment & Secrets (NEVER commit .env files)
+# Environment secrets
 .env
 .env.*
+!.env.example
+
 server/.env
 server/.env.*
 !server/.env.example
 
-# Logs & OS files
+# Logs
 *.log
 npm-debug.log*
+
+# OS
 .DS_Store
 Thumbs.db
