@@ -28,6 +28,7 @@ if (process.env.MONGODB_DNS_SERVER) {
 }
 
 const app = express();
+app.set("trust proxy", 1);
 
 const PORT = process.env.PORT || 5000;
 const CLIENT_ORIGIN =
