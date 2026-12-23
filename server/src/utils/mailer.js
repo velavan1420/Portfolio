@@ -1,4 +1,5 @@
-import nodemailer from "nodemailer";
+
+import { Resend } from "resend";
 
 function escapeHtml(str) {
   return String(str || "")
@@ -9,42 +10,21 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-function createTransporter() {
-  const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT || 587);
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-
-  if (!host || !user || !pass) {
-    return null;
-  }
-
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass }
-  });
-}
-
-/**
- * Sends an enquiry notification email to NOTIFICATION_EMAIL.
- * Never allows callers or visitors to override the recipient address.
- */
 export async function sendEnquiryNotification(enquiry) {
   const recipient = process.env.NOTIFICATION_EMAIL;
-  if (!recipient) {
-    console.warn("NOTIFICATION_EMAIL not configured; skipping enquiry email.");
+  const apiKey = process.env.RESEND_API_KEY;
+  const fromEmail = process.env.RESEND_FROM_EMAIL || "onboarding@resend.dev";
+
+  if (!recipient || !apiKey) {
+    console.warn("Resend configuration missing; skipping enquiry email.");
     return false;
   }
 
-  const transporter = createTransporter();
-  if (!transporter) {
-    console.warn("SMTP credentials not configured; skipping enquiry email.");
-    return false;
-  }
+  const resend = new Resend(apiKey);
 
-  const submittedAt = new Date(enquiry.createdAt || Date.now()).toLocaleString("en-IN", {
+  const submittedAt = new Date(
+    enquiry.createdAt || Date.now()
+  ).toLocaleString("en-IN", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Asia/Kolkata"
@@ -57,7 +37,7 @@ export async function sendEnquiryNotification(enquiry) {
   const safeMessage = escapeHtml(enquiry.message).replace(/\n/g, "<br />");
 
   const text = [
-    "New Website Enquiry – Velavan Websites",
+    "New Website Enquiry - Velavan Websites",
     "",
     `Visitor Name: ${enquiry.name}`,
     `Visitor Email: ${enquiry.email}`,
@@ -90,14 +70,20 @@ export async function sendEnquiryNotification(enquiry) {
     </div>
   `;
 
-  await transporter.sendMail({
-    from: `"Velavan Websites" <${process.env.SMTP_USER}>`,
-    to: recipient,
+  const { data, error } = await resend.emails.send({
+    from: `Velavan Websites <${fromEmail}>`,
+    to: [recipient],
     replyTo: enquiry.email,
-    subject: "New Website Enquiry – Velavan Websites",
+    subject: "New Website Enquiry - Velavan Websites",
     text,
     html
   });
 
+  if (error) {
+    console.error("Resend email failed:", error);
+    throw new Error(error.message || "Resend email delivery failed");
+  }
+
+  console.log("Enquiry notification accepted by Resend:", data?.id);
   return true;
 }
