@@ -6,7 +6,7 @@ function hasWebGLSupport() {
     const testCanvas = document.createElement("canvas");
     return Boolean(
       window.WebGLRenderingContext &&
-        (testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl"))
+      (testCanvas.getContext("webgl") || testCanvas.getContext("experimental-webgl"))
     );
   } catch (_e) {
     return false;
@@ -47,6 +47,7 @@ export default function VelIntro({ onComplete }) {
           brandRight: brandRightRef.current,
           trailLeft: trailLeftRef.current,
           trailRight: trailRightRef.current,
+          theme: "dark",
           onComplete: () => {
             if (!cancelled) onComplete?.();
           }
@@ -77,6 +78,7 @@ export default function VelIntro({ onComplete }) {
   return (
     <div
       className="vel-intro-overlay"
+      data-intro-theme="dark"
       ref={overlayRef}
       role="presentation"
       aria-label={`${BRAND.name} cinematic introduction`}

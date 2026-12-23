@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -9,11 +9,10 @@ import HeroSection from "./components/HeroSection";
 import AboutSection from "./components/AboutSection";
 import ServicesSection from "./components/ServicesSection";
 import ProductsSection from "./components/ProductsSection";
-import WorkSection from "./components/WorkSection";
 import WhyUsSection from "./components/WhyUsSection";
 import ContactSection from "./components/ContactSection";
 import Footer from "./components/Footer";
-import ProjectModal from "./components/ProjectModal";
+import PortfolioPublicPage from "./pages/PortfolioPublicPage";
 import { useScrollReveal } from "./hooks/useScrollReveal";
 import { apiRequest } from "./services/apiClient";
 
@@ -39,9 +38,7 @@ function PublicSite() {
   const [introComplete, setIntroComplete] = useState(() => prefersReducedMotion());
   const [introRunId, setIntroRunId] = useState(0);
   const [activeSection, setActiveSection] = useState("home");
-  const [selectedProject, setSelectedProject] = useState(null);
   const [publicProducts, setPublicProducts] = useState([]);
-  const lastTriggerRef = useRef(null);
 
   useScrollReveal();
 
@@ -92,19 +89,6 @@ function PublicSite() {
     setIntroComplete(false);
   }, []);
 
-  const handleSelectProject = useCallback((project, triggerEl) => {
-    lastTriggerRef.current = triggerEl;
-    setSelectedProject(project);
-  }, []);
-
-  const handleCloseModal = useCallback(() => {
-    setSelectedProject(null);
-    if (lastTriggerRef.current) {
-      lastTriggerRef.current.focus();
-      lastTriggerRef.current = null;
-    }
-  }, []);
-
   const canReplay = !prefersReducedMotion();
 
   return (
@@ -126,14 +110,11 @@ function PublicSite() {
           <AboutSection />
           <ServicesSection />
           <ProductsSection products={publicProducts} />
-          <WorkSection onSelectProject={handleSelectProject} />
           <WhyUsSection />
           <ContactSection />
         </main>
 
         <Footer />
-
-        <ProjectModal project={selectedProject} onClose={handleCloseModal} />
       </div>
     </>
   );
@@ -157,6 +138,7 @@ export default function App() {
           <Suspense fallback={<AdminSuspenseFallback />}>
             <Routes>
               <Route path="/" element={<PublicSite />} />
+              <Route path="/portfolio" element={<PortfolioPublicPage />} />
               <Route path="/admin/login" element={<AdminLoginPage />} />
               <Route element={<ProtectedRoute />}>
                 <Route path="/admin" element={<AdminLayout />}>

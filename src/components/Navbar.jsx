@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { BRAND, NAV_LINKS } from "../data/siteData";
 import { VelNavMark } from "./Icons";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar({ activeSection }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  const isPortfolioRoute = location.pathname === "/portfolio";
 
   useEffect(() => {
     function handleEscape(event) {
@@ -19,13 +22,13 @@ export default function Navbar({ activeSection }) {
   return (
     <header className="site-header" id="top">
       <div className="container header-inner">
-        <a href="#home" className="brand-logo" aria-label={`${BRAND.name} Home`}>
+        <Link to="/" className="brand-logo" aria-label={`${BRAND.name} Home`}>
           <VelNavMark />
           <div className="brand-text">
             <span className="brand-name">{BRAND.name}</span>
             <span className="brand-tagline">{BRAND.tagline}</span>
           </div>
-        </a>
+        </Link>
 
         <div className="header-mobile-controls">
           <ThemeToggle className="theme-toggle-mobile" />
@@ -50,7 +53,11 @@ export default function Navbar({ activeSection }) {
         >
           <ul className="nav-list">
             {NAV_LINKS.map((item) => {
-              const isActive = activeSection === item.id && !item.isCta;
+              const isActive =
+                !item.isCta &&
+                ((isPortfolioRoute && item.id === "work") ||
+                  (!isPortfolioRoute && activeSection === item.id));
+
               const className = [
                 "nav-link",
                 item.isCta ? "nav-cta" : "",
@@ -59,15 +66,27 @@ export default function Navbar({ activeSection }) {
                 .filter(Boolean)
                 .join(" ");
 
+              const isRouteLink = item.to === "/portfolio" || (item.to === "/" && isPortfolioRoute);
+
               return (
                 <li key={`${item.id}-${item.label}`}>
-                  <a
-                    href={`#${item.id}`}
-                    className={className}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    {item.label}
-                  </a>
+                  {isRouteLink ? (
+                    <Link
+                      to={item.to}
+                      className={className}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <a
+                      href={isPortfolioRoute ? item.to : `#${item.id}`}
+                      className={className}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {item.label}
+                    </a>
+                  )}
                 </li>
               );
             })}

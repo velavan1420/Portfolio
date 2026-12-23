@@ -25,6 +25,10 @@ export default function ProjectModal({ project, onClose }) {
 
   if (!project) return null;
 
+  const badgeText = project.label || project.category || "Project";
+  const technologies = Array.isArray(project.technologies) ? project.technologies : [];
+  const screenshot = project.screenshots?.[0]?.url;
+
   return (
     <div
       className="modal-backdrop"
@@ -40,24 +44,56 @@ export default function ProjectModal({ project, onClose }) {
           type="button"
           className="modal-close"
           ref={closeBtnRef}
-          aria-label="Close concept details"
+          aria-label="Close project details"
           onClick={onClose}
         >
           &times;
         </button>
-        <span className="project-badge">{project.type}</span>
+
+        {screenshot && (
+          <img
+            src={screenshot}
+            alt={project.title}
+            style={{
+              width: "100%",
+              height: "200px",
+              objectFit: "cover",
+              borderRadius: "10px",
+              marginBottom: "16px"
+            }}
+            loading="lazy"
+          />
+        )}
+
+        <span className="project-badge">{badgeText}</span>
         <h3 className="modal-title" id="modalTitle">
           {project.title}
         </h3>
-        <p className="modal-summary">{project.summary}</p>
-        <h4 className="modal-subtitle">Concept Highlights</h4>
-        <ul className="modal-features">
-          {project.highlights.map((feature) => (
-            <li key={feature}>{feature}</li>
-          ))}
-        </ul>
+        <p className="modal-summary">{project.description}</p>
+
+        {technologies.length > 0 && (
+          <>
+            <h4 className="modal-subtitle">Technologies Used</h4>
+            <ul className="modal-features">
+              {technologies.map((tech) => (
+                <li key={tech}>{tech}</li>
+              ))}
+            </ul>
+          </>
+        )}
+
         <div className="modal-actions">
-          <a href="#contact" className="btn btn-primary" onClick={onClose}>
+          {project.projectUrl && (
+            <a
+              href={project.projectUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-primary"
+            >
+              Visit Live Project
+            </a>
+          )}
+          <a href="/#contact" className="btn btn-secondary" onClick={onClose}>
             Request Similar Website
           </a>
           <button type="button" className="btn btn-secondary" onClick={onClose}>

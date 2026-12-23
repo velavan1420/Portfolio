@@ -34,4 +34,19 @@ router.get("/home", async (_req, res) => {
   }
 });
 
+/**
+ * Dedicated public endpoint for the Portfolio page.
+ * Returns only published, non-deleted projects created via the Admin Dashboard.
+ */
+router.get("/portfolio", async (_req, res) => {
+  try {
+    const items = await PortfolioProject.find({ status: "published", deletedAt: null })
+      .sort({ featured: -1, updatedAt: -1 })
+      .lean();
+    return res.json({ items });
+  } catch (_err) {
+    return res.status(500).json({ message: "Failed to load portfolio projects." });
+  }
+});
+
 export default router;

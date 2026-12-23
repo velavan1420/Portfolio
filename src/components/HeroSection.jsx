@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { BRAND } from "../data/siteData";
 import { VelNavMark } from "./Icons";
 
@@ -35,9 +36,9 @@ export default function HeroSection({ onReplayIntro, canReplay }) {
             <p className="hero-description">{BRAND.headline}</p>
 
             <div className="hero-actions">
-              <a href="#work" className="btn btn-primary">
+              <Link to="/portfolio" className="btn btn-primary">
                 Explore Our Work
-              </a>
+              </Link>
               <a href="#contact" className="btn btn-secondary">
                 Start Your Project
               </a>

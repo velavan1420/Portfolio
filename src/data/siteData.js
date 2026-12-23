@@ -6,12 +6,12 @@ export const BRAND = {
 };
 
 export const NAV_LINKS = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "services", label: "Services" },
-  { id: "work", label: "Our Work" },
-  { id: "contact", label: "Contact" },
-  { id: "contact", label: "Get Started", isCta: true }
+  { id: "home", label: "Home", to: "/" },
+  { id: "about", label: "About", to: "/#about" },
+  { id: "services", label: "Services", to: "/#services" },
+  { id: "work", label: "Our Work", to: "/portfolio" },
+  { id: "contact", label: "Contact", to: "/#contact" },
+  { id: "contact", label: "Get Started", to: "/#contact", isCta: true }
 ];
 
 export const ABOUT_PILLARS = [
@@ -77,66 +77,6 @@ export const SERVICES = [
     description:
       "Dependable server-side architecture and database connections to power dynamic content, forms, and business workflows.",
     icon: "database"
-  }
-];
-
-export const DEMO_PROJECTS = [
-  {
-    id: "aurelia-bistro",
-    badge: "Demo / Concept Project",
-    title: "Aurelia Bistro & Roastery",
-    type: "Restaurant & Cafe Concept",
-    previewVariant: "preview-bistro",
-    previewBrand: "Aurelia Bistro",
-    previewMenu: "Menu • Reserve",
-    description:
-      "A luxury restaurant and cafe concept featuring an interactive digital menu layout, chef highlights, and a clean table reservation enquiry flow.",
-    summary:
-      "Designed to showcase how a modern hospitality brand can present seasonal menus, opening hours, and reservation enquiries on mobile and desktop without clutter.",
-    tags: ["React", "CSS3", "Responsive UI"],
-    highlights: [
-      "Responsive digital menu layout",
-      "Clear location and hours section",
-      "Streamlined table enquiry form"
-    ]
-  },
-  {
-    id: "vanguard-commerce",
-    badge: "Demo / Concept Project",
-    title: "Vanguard Commerce",
-    type: "E-commerce Concept",
-    previewVariant: "preview-commerce",
-    previewBrand: "Vanguard Store",
-    previewMenu: "Shop • Cart",
-    description:
-      "An e-commerce storefront concept built with clean product cards, category filtering, and a distraction-free shopping experience.",
-    summary:
-      "A lightweight storefront blueprint focused on fast product browsing, clear pricing hierarchy, and mobile-friendly category navigation.",
-    tags: ["React", "CSS3", "Modular UI"],
-    highlights: [
-      "Clean product showcase grid",
-      "Category filter structure",
-      "Mobile-first checkout layout"
-    ]
-  },
-  {
-    id: "luminary-academy",
-    badge: "Demo / Concept Project",
-    title: "Luminary Academy",
-    type: "Educational Website Concept",
-    previewVariant: "preview-academy",
-    previewBrand: "Luminary Academy",
-    previewMenu: "Courses • Portal",
-    description:
-      "An educational platform concept organizing course tracks, instructor profiles, and admissions information in an approachable interface.",
-    summary:
-      "A structured academic website concept built to help students and parents explore programs, schedules, and admissions steps with ease.",
-    tags: ["React", "CSS3", "Accessible UI"],
-    highlights: [
-      "Organized course catalog cards",
-      "Accessible typography and contrast",
-      "Clear admissions enquiry pathway"
-    ]
   }
 ];
 
